@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Haneul Hangul (하늘 한글) — Aprende Coreano</title>
+  <style>
+    :root {
+      --bg: #fdfaf7;
+      --surface: #ffffff;
+      --pink: #ffd6e0;
+      --pink-dark: #e06d8c;
+      --mint: #d4f5e9;
+      --mint-dark: #2f8f71;
+      --lavender: #e6dcff;
+      --lavender-dark: #6a4ec4;
+      --peach: #ffe5cc;
+      --peach-dark: #c96b27;
+      --sky: #d6efff;
+      --sky-dark: #2d7db3;
+      --text: #33303d;
+      --muted: #6e6a7c;
+      --radius: 18px;
+      --shadow: 0 8px 24px rgba(51, 48, 61, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      padding: 28px 20px;
+      background: linear-gradient(135deg, var(--pink), var(--lavender), var(--sky));
+      border-radius: var(--radius);
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+    header h1 { font-size: 1.9rem; margin-bottom: 6px; }
+    header p { color: var(--muted); font-size: 1rem; }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      border: 2px solid transparent;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+    .tab-btn:hover { transform: translateY(-2px); }
+    .tab-btn[data-mod="1"] { background: var(--pink); }
+    .tab-btn[data-mod="2"] { background: var(--mint); }
+    .tab-btn[data-mod="3"] { background: var(--lavender); }
+    .tab-btn[data-mod="4"] { background: var(--peach); }
+    .tab-btn[data-mod="5"] { background: var(--sky); }
+    .tab-btn.active { border-color: var(--text); transform: translateY(-2px); }
+
+    .module {
+      display: none;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.25s ease;
+    }
+    .module.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 { font-size: 1.4rem; margin-bottom: 8px; }
+    .subtitle { color: var(--muted); margin-bottom: 20px; font-size: 0.95rem; }
+
+    /* Módulo 1: Hangul */
+    .hangul-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .char-card {
+      background: var(--pink);
+      border-radius: 14px;
+      padding: 14px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+    }
+    .char-card.vowel { background: var(--sky); }
+    .char-card:hover { transform: scale(1.05); }
+    .char-kr { font-size: 2rem; font-weight: 700; display: block; }
+    .char-rom { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+
+    .syllable-builder {
+      background: #faf6ff;
+      border: 2px dashed var(--lavender-dark);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .syllable-preview {
+      font-size: 2.6rem;
+      font-weight: 800;
+      background: var(--lavender);
+      padding: 8px 22px;
+      border-radius: 14px;
+      color: var(--lavender-dark);
+    }
+
+    /* Módulo 2: Gramática */
+    .grammar-box {
+      background: #f3fcf8;
+      border-left: 5px solid var(--mint-dark);
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+    .sentence-builder {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    select, input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #dcd8e6;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    .result-banner {
+      background: var(--mint);
+      padding: 16px;
+      border-radius: 14px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Módulo 3: Vocabulario */
+    .flashcard-wrap {
+      max-width: 440px;
+      margin: 0 auto 18px;
+      perspective: 1000px;
+    }
+    .flashcard {
+      background: linear-gradient(135deg, var(--lavender), var(--pink));
+      border-radius: 20px;
+      padding: 40px 24px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: transform 0.2s;
+    }
+    .flashcard:hover { transform: scale(1.02); }
+    .fc-kr { font-size: 2.5rem; font-weight: 800; margin-bottom: 6px; }
+    .fc-rom { font-size: 1rem; color: var(--muted); }
+    .fc-es { font-size: 1.35rem; font-weight: 700; color: var(--lavender-dark); margin-top: 12px; }
+    .controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Módulo 4: Traductor y Frases */
+    .translator-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 680px) { .translator-grid { grid-template-columns: 1fr; } }
+    .phrase-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .phrase-item {
+      background: var(--peach);
+      padding: 12px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Módulo 5: Práctica y Quiz */
+    .quiz-card {
+      background: #f4faff;
+      padding: 20px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .opt-btn {
+      background: var(--sky);
+      border: 2px solid transparent;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+    .opt-btn.correct { background: var(--mint); border-color: var(--mint-dark); }
+    .opt-btn.wrong { background: var(--pink); border-color: var(--pink-dark); }
+
+    .btn {
+      background: var(--text);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .btn.secondary { background: #ece8f5; color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🌸 하늘 한글 · Haneul Hangul</h1>
+      <p>Plataforma interactiva de coreano en 5 módulos: alfabeto, gramática, vocabulario, traducción y práctica</p>
+    </header>
+
+    <nav class="nav-tabs" role="tablist">
+      <button class="tab-btn active" data-mod="1" onclick="showModule(1)">1. Hangul (한글)</button>
+      <button class="tab-btn" data-mod="2" onclick="showModule(2)">2. Gramática (문법)</button>
+      <button class="tab-btn" data-mod="3" onclick="showModule(3)">3. Vocabulario (단어)</button>
+      <button class="tab-btn" data-mod="4" onclick="showModule(4)">4. Traductor (번역)</button>
+      <button class="tab-btn" data-mod="5" onclick="showModule(5)">5. Práctica (연습)</button>
+    </nav>
+
+    <!-- MÓDULO 1: HANGUL -->
+    <section id="mod-1" class="module active">
+      <h2>Módulo 1: Alfabeto Hangul y Constructor de Sílabas</h2>
+      <p class="subtitle">Haz clic en cualquier consonante o vocal para escuchar su pronunciación y combina bloques silábicos.</p>
+
+      <h3>Consonantes básicas (자음)</h3>
+      <div class="hangul-grid" id="consonants-grid"></div>
+
+      <h3>Vocales básicas (모음)</h3>
+      <div class="hangul-grid" id="vowels-grid"></div>
+
+      <div class="syllable-builder">
+        <div>
+          <strong>Constructor silábico (Consonante + Vocal):</strong>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <select id="sel-cons" onchange="buildSyllable()"></select>
+            <select id="sel-vowel" onchange="buildSyllable()"></select>
+          </div>
+        </div>
+        <div class="syllable-preview" id="syllable-out">가 (ga)</div>
+        <button class="btn" onclick="speakText(document.getElementById('syllable-out').dataset.kr || '가')">🔊 Escuchar sílaba</button>
+      </div>
+    </section>
+
+    <!-- MÓDULO 2: GRAMÁTICA -->
+    <section id="mod-2" class="module">
+      <h2>Módulo 2: Estructura Gramatical (Sujeto + Objeto + Verbo)</h2>
+      <p class="subtitle">El coreano coloca el verbo al final y usa partículas como <strong>은/는</strong> (tema) y <strong>을/를</strong> (objeto).</p>
+
+      <div class="grammar-box">
+        <strong>Fórmula básica:</strong> [Sujeto + 은/는] + [Objeto + 을/를] + [Verbo conjugado en cortesía -아요/어요]
+      </div>
+
+      <div class="sentence-builder">
+        <div>
+          <label>1. Sujeto (주어)</label>
+          <select id="g-subj" onchange="updateGrammar()">
+            <option value="저는|jeoneun|Yo">저는 (Yo)</option>
+            <option value="친구는|chinguneun|El amigo">친구는 (El amigo)</option>
+            <option value="선생님은|seonsaengnimeun|El profesor">선생님은 (El profesor)</option>
+          </select>
+        </div>
+        <div>
+          <label>2. Objeto (목적어)</label>
+          <select id="g-obj" onchange="updateGrammar()">
+            <option value="한국어를|hangugeoreul|coreano">한국어를 (coreano)</option>
+            <option value="커피를|keopireul|café">커피를 (café)</option>
+            <option value="책을|chaegeul|un libro">책을 (un libro)</option>
+          </select>
+        </div>
+        <div>
+          <label>3. Verbo (동사)</label>
+          <select id="g-verb" onchange="updateGrammar()">
+            <option value="공부해요|gongbuhaeyo|estudio / estudia">공부해요 (estudiar)</option>
+            <option value="좋아해요|joahaeyo|me gusta / le gusta">좋아해요 (gustar)</option>
+            <option value="배워요|baewoyo|aprendo / aprende">배워요 (aprender)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="result-banner">
+        <div>
+          <div id="g-kr" style="font-size:1.35rem;">저는 한국어를 공부해요.</div>
+          <div id="g-rom" style="font-size:0.9rem; color:var(--muted);">jeoneun hangugeoreul gongbuhaeyo.</div>
+          <div id="g-es" style="font-size:0.95rem; color:var(--mint-dark);">Traducción: Yo estudio coreano.</div>
+        </div>
+        <button class="btn" onclick="speakText(document.getElementById('g-kr').textContent)">🔊 Pronunciar frase</button>
+      </div>
+    </section>
+
+    <!-- MÓDULO 3: VOCABULARIO -->
+    <section id="mod-3" class="module">
+      <h2>Módulo 3: Tarjetas de Vocabulario (Flashcards)</h2>
+      <p class="subtitle">Toca la tarjeta para revelar su significado en español o usa los botones para navegar.</p>
+
+      <div class="flashcard-wrap">
+        <div class="flashcard" onclick="flipCard()">
+          <span style="font-size:0.8rem; opacity:0.75; margin-bottom:8px;" id="fc-cat">Saludos</span>
+          <div class="fc-kr" id="fc-kr">안녕하세요</div>
+          <div class="fc-rom" id="fc-rom">annyeonghaseyo</div>
+          <div class="fc-es" id="fc-es" style="display:none;">Hola (formal)</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn secondary" onclick="prevCard()">← Anterior</button>
+        <button class="btn" onclick="speakText(vocab[cardIdx].kr)">🔊 Escuchar</button>
+        <button class="btn secondary" onclick="flipCard()">Voltear tarjeta</button>
+        <button class="btn secondary" onclick="nextCard()">Siguiente →</button>
+      </div>
+    </section>
+
+    <!-- MÓDULO 4: TRADUCTOR Y GLOSARIO RÁPIDO -->
+    <section id="mod-4" class="module">
+      <h2>Módulo 4: Herramienta de Traducción y Frases Esenciales</h2>
+      <p class="subtitle">Busca palabras o frases entre español y coreano, o haz clic en las expresiones cotidianas.</p>
+
+      <div class="translator-grid">
+        <div>
+          <label><strong>Texto en Español o Coreano:</strong></label>
+          <textarea id="tr-input" rows="3" placeholder="Escribe: hola, gracias, agua, te quiero, 안녕하세요..." oninput="translatePhrase()"></textarea>
+        </div>
+        <div>
+          <label><strong>Resultado y Romanización:</strong></label>
+          <div id="tr-output" style="background:var(--peach); padding:14px; border-radius:12px; min-height:84px;">
+            Escribe una palabra clave para ver su traducción instantánea.
+          </div>
+          <button class="btn" style="margin-top:8px;" onclick="speakTranslated()">🔊 Escuchar resultado</button>
+        </div>
+      </div>
+
+      <h3>Frases rápidas (clic para escuchar)</h3>
+      <div class="phrase-list" id="quick-phrases"></div>
+    </section>
+
+    <!-- MÓDULO 5: PRÁCTICA Y QUIZ -->
+    <section id="mod-5" class="module">
+      <h2>Módulo 5: Evaluación Interactiva</h2>
+      <p class="subtitle">Pon a prueba tu lectura de Hangul, partículas gramaticales y vocabulario.</p>
+
+      <div class="quiz-card">
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+          <strong id="q-progress">Pregunta 1 de 4</strong>
+          <strong id="q-score">Puntuación: 0</strong>
+        </div>
+        <h3 id="q-text">¿Cómo se pronuncia la sílaba 한?</h3>
+        <div class="options" id="q-options"></div>
+        <p id="q-feedback" style="margin-top:12px; font-weight:600;"></p>
+      </div>
+      <button class="btn" onclick="nextQuestion()">Siguiente pregunta →</button>
+    </section>
+  </div>
+
+  <script>
+    const consonants = [
+      { kr: 'ㄱ', rom: 'g / k', code: 0 },
+      { kr: 'ㄴ', rom: 'n', code: 2 },
+      { kr: 'ㄷ', rom: 'd / t', code: 3 },
+      { kr: 'ㄹ', rom: 'r / l', code: 5 },
+      { kr: 'ㅁ', rom: 'm', code: 6 },
+      { kr: 'ㅂ', rom: 'b / p', code: 7 },
+      { kr: 'ㅅ', rom: 's', code: 9 },
+      { kr: 'ㅇ', rom: 'muda / ng', code: 11 },
+      { kr: 'ㅈ', rom: 'j', code: 12 },
+      { kr: 'ㅎ', rom: 'h', code: 18 }
+    ];
+
+    const vowels = [
+      { kr: 'ㅏ', rom: 'a', code: 0 },
+      { kr: 'ㅓ', rom: 'eo', code: 4 },
+      { kr: 'ㅗ', rom: 'o', code: 8 },
+      { kr: 'ㅜ', rom: 'u', code: 13 },
+      { kr: 'ㅡ', rom: 'eu', code: 18 },
+      { kr: 'ㅣ', rom: 'i', code: 20 }
+    ];
+
+    const vocab = [
+      { cat: 'Saludos', kr: '안녕하세요', rom: 'annyeonghaseyo', es: 'Hola (formal)' },
+      { cat: 'Cortesía', kr: '감사합니다', rom: 'gamsahamnida', es: 'Muchas gracias' },
+      { cat: 'Cortesía', kr: '죄송합니다', rom: 'joesonghamnida', es: 'Lo siento / Disculpe' },
+      { cat: 'Comida', kr: '물 주세요', rom: 'mul juseyo', es: 'Agua, por favor' },
+      { cat: 'Expresiones', kr: '사랑해요', rom: 'saranghaeyo', es: 'Te quiero / Te amo' },
+      { cat: 'Cotidiano', kr: '괜찮아요', rom: 'gwaenchanayo', es: 'Está bien / No hay problema' }
+    ];
+
+    const dictionary = [
+      { es: 'hola', kr: '안녕하세요', rom: 'annyeonghaseyo' },
+      { es: 'gracias', kr: '감사합니다', rom: 'gamsahamnida' },
+      { es: 'adios', kr: '안녕히 가세요', rom: 'annyeonghi gaseyo' },
+      { es: 'agua', kr: '물', rom: 'mul' },
+      { es: 'cafe', kr: '커피', rom: 'keopi' },
+      { es: 'si', kr: '네', rom: 'ne' },
+      { es: 'no', kr: '아니요', rom: 'aniyo' },
+      { es: 'te quiero', kr: '사랑해요', rom: 'saranghaeyo' },
+      { es: 'coreano', kr: '한국어', rom: 'hangugeo' },
+      { es: 'por favor', kr: '주세요', rom: 'juseyo' }
+    ];
+
+    const quizData = [
+      { q: '¿Cómo se romaniza la sílaba "한" (de Hangul)?', opts: ['han', 'gan', 'man', 'san'], ans: 0 },
+      { q: '¿Dónde se coloca el verbo en una oración en coreano?', opts: ['Al principio', 'Después del sujeto', 'Al final de la oración', 'Antes de las partículas'], ans: 2 },
+      { q: '¿Qué significa "감사합니다" (gamsahamnida)?', opts: ['Buenos días', 'Muchas gracias', '¿Cuánto cuesta?', 'Hasta luego'], ans: 1 },
+      { q: '¿Qué vocal suena como "i" en español?', opts: ['ㅏ', 'ㅗ', 'ㅜ', 'ㅣ'], ans: 3 }
+    ];
+
+    let cardIdx = 0;
+    let cardFlipped = false;
+    let lastTranslatedKr = '안녕하세요';
+    let qIdx = 0;
+    let score = 0;
+    let answered = false;
+
+    function showModule(num) {
+      document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('mod-' + num).classList.add('active');
+      document.querySelector('.tab-btn[data-mod="' + num + '"]').classList.add('active');
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ko-KR';
+      utter.rate = 0.9;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function initHangul() {
+      const cGrid = document.getElementById('consonants-grid');
+      const vGrid = document.getElementById('vowels-grid');
+      const selC = document.getElementById('sel-cons');
+      const selV = document.getElementById('sel-vowel');
+
+      consonants.forEach((c, i) => {
+        cGrid.innerHTML += `<div class="char-card" onclick="speakText('${c.kr}')"><span class="char-kr">${c.kr}</span><span class="char-rom">${c.rom}</span></div>`;
+        selC.innerHTML += `<option value="${i}">${c.kr} (${c.rom})</option>`;
+      });
+      vowels.forEach((v, i) => {
+        vGrid.innerHTML += `<div class="char-card vowel" onclick="speakText('${v.kr}')"><span class="char-kr">${v.kr}</span><span class="char-rom">${v.rom}</span></div>`;
+        selV.innerHTML += `<option value="${i}">${v.kr} (${v.rom})</option>`;
+      });
+      buildSyllable();
+    }
+
+    function buildSyllable() {
+      const c = consonants[document.getElementById('sel-cons').value];
+      const v = vowels[document.getElementById('sel-vowel').value];
+      const syllable = String.fromCharCode(0xAC00 + (c.code * 21 + v.code) * 28);
+      const rom = (c.rom.split(' ')[0] === 'muda' ? '' : c.rom.split(' ')[0]) + v.rom;
+      const out = document.getElementById('syllable-out');
+      out.textContent = `${syllable} (${rom})`;
+      out.dataset.kr = syllable;
+    }
+
+    function updateGrammar() {
+      const [sKr, sRom, sEs] = document.getElementById('g-subj').value.split('|');
+      const [oKr, oRom, oEs] = document.getElementById('g-obj').value.split('|');
+      const [vKr, vRom, vEs] = document.getElementById('g-verb').value.split('|');
+      document.getElementById('g-kr').textContent = `${sKr} ${oKr} ${vKr}.`;
+      document.getElementById('g-rom').textContent = `${sRom} ${oRom} ${vRom}.`;
+      document.getElementById('g-es').textContent = `Traducción: ${sEs} (${vEs}) ${oEs}.`;
+    }
+
+    function renderCard() {
+      const item = vocab[cardIdx];
+      document.getElementById('fc-cat').textContent = `${item.cat} (${cardIdx + 1}/${vocab.length})`;
+      document.getElementById('fc-kr').textContent = item.kr;
+      document.getElementById('fc-rom').textContent = item.rom;
+      const esEl = document.getElementById('fc-es');
+      esEl.textContent = item.es;
+      esEl.style.display = cardFlipped ? 'block' : 'none';
+    }
+    function flipCard() { cardFlipped = !cardFlipped; renderCard(); }
+    function nextCard() { cardIdx = (cardIdx + 1) % vocab.length; cardFlipped = false; renderCard(); }
+    function prevCard() { cardIdx = (cardIdx - 1 + vocab.length) % vocab.length; cardFlipped = false; renderCard(); }
+
+    function initTranslator() {
+      const list = document.getElementById('quick-phrases');
+      dictionary.slice(0, 6).forEach(d => {
+        list.in
